@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react'
 import styled from '@emotion/styled'
 import ImagenCripto from './img/cryptomonedas.png'
 import Formulario from './componets/formulario'
+import Resultado from './componets/Resultado'
 
 const Contenedor = styled.div`
     max-width:900px;
@@ -38,6 +40,24 @@ const Heading = styled.h1`
 `;
 
 function App() {
+
+    const [moneda, setMoneda] = useState({}); // Changed initial state to an empty object
+    const [resultado, setResultado] = useState({});
+
+    useEffect(() => {
+        if(Object.keys(moneda).length > 0) { // Fixed condition to check object keys
+            const cotizarCripto = async () => {
+                const {moneda, criptomoneda} = moneda;
+                const url = `https://min-api.cryptocompare.com/data/pricemultifull?fsyms=${criptomoneda}&tsyms=${moneda}`;
+                const respuesta = await fetch(url);
+                const resultado = await respuesta.json();
+                
+                setResultado(resultado.DISPLAY[criptomoneda][moneda]);
+            };
+            cotizarCripto();
+        }
+    }, [moneda]); // Agregar dependencia para useEffect
+
     return(
       <Contenedor>
         <Imagen 
@@ -46,10 +66,12 @@ function App() {
         />
         <div>
             <Heading>Cotiza Criptomonedas al Instante</Heading>
-            <Formulario />
+            <Formulario 
+             setMoneda={setMoneda}/>
+            <Resultado resultado={resultado} />
         </div>
       </Contenedor>
-    )
+    );
 
 }
 

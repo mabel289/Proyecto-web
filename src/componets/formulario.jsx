@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import styled from "@emotion/styled";
 import useSelectMonedas from "../hooks/useSelectMonedas";
 import { monedas } from "../data/monedas";
+import Error from "./Error";      
 
 const InputSubmit = styled.input`
   background-color: #66A2FE;
@@ -21,8 +22,9 @@ const InputSubmit = styled.input`
   }
 `
 
-const Formulario = () => {
+const Formulario = ({ setMoneda }) => {
   const [criptos, setCripto] = useState ([]);
+  const [error, setError] = useState(false);
 
     const [moneda, SelectMonedas] = useSelectMonedas('Elije tu moneda', monedas);
     const [criptomoneda, SelectCriptomoneda] = useSelectMonedas('Elije tu criptomoneda', criptos);
@@ -46,13 +48,32 @@ const Formulario = () => {
         consultaAPI();
       }, [])
   
+    const handleSubmit = e => {
+        e.preventDefault();
+        if([moneda, criptomoneda].includes('')) {
+            setError(true);
+            return;
+        }
+        setError(false);
+        setMoneda({ moneda, criptomoneda }); // Moved inside handleSubmit
+    }
 
+    setError(false); 
+    setMoneda({
+      moneda, 
+      criptomoneda
+    });
     return ( 
-        <form>
-            <SelectMonedas />  
-            <SelectCriptomoneda />
-            <InputSubmit type="submit" value="Cotizar" />
-        </form>
+        <>
+            {error && <Error>Todos los campos son obligatorios</Error>} 
+            <form onSubmit={handleSubmit}>
+
+                <SelectMonedas />  
+                <SelectCriptomoneda />
+
+                <InputSubmit type="submit" value="Cotizar" />
+            </form>
+        </>
     )
 }
 export default Formulario;
